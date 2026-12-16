@@ -37,16 +37,15 @@ class GNN(nn.Module): ### here the networks are created
 
                 dist = torch.sqrt((arrow ** 2).sum(dim = -1 , keepdim =True)) ### the distance the dim = -1 means add along with the last axis keepdim keeps the shape (B , 1)
                 pair = torch.cat([arrow , dist , mass[i] , mass[j]] , dim = True) ### the cat will glue like all the pieces arrow dist ... and this is the expected input for the edge network this is 3+1+1+1 = 6 numbersss 
-                messages[i][j] = self.edge_net(pair) 
-                total = total + messages[i][j]
+                messages[i][j] = self.edge_net(pair) ### the pair body will go to the edge and the out put is a msg that say the rs between the 2 pairs
+                total = total + messages[i][j] ### adding the msgs up 
 
-            node_input = torch.cat([mass[i] , total] , dim = -1)
-            acc.append(self.node_net(node_input)) ### body acc
+            node_input = torch.cat([mass[i] , total] , dim = -1) ### we r having 17 numbers here 
+            acc.append(self.node_net(node_input)) ### now the node net is turning those 17 into 3 for the acceleration of the body i and all of this is added to the list acc
 
-        return torch.stack(acc) , messages
-
-
+        return torch.stack(acc) , messages ### now the acc is a list of the acc of n bodies that stack is combining those acc into a tensor (array of numbers that could be trained)and we will be returning also all the saved msgs 
 
 
 
-    
+
+
